@@ -1,0 +1,1 @@
+# Mobitel-5G-WIFI-COVERAGE-CHECK-QR
