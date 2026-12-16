@@ -17,7 +17,6 @@
 <main><header>5G <i>AERO</i></header><section>
 <svg width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" stroke-width="3" fill="none"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="6" fill="currentColor"/><path d="M24 1v10m0 26v10M1 24h10m26 0h10"/></svg>
 <h1>Mobitel 5G Coverage Check</h1>
-<p>Allow precise location access to check coverage here. Esri supplies street maps for the area you view.</p>
 
 <style>/* required styles */
 
@@ -727,7 +726,6 @@ img.onload=()=>{
  let selected
  function locate(a,b,r){
 
-  document.querySelector('section p').hidden=true
   document.querySelector('h1').textContent='Mobitel 5G Coverage Check'
   origin=L.latLng(a,b);accuracy=r
   panel.hidden=false
