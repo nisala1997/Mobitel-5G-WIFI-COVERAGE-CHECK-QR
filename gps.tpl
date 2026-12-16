@@ -7,7 +7,7 @@
 <svg width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" stroke-width="3" fill="none"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="6" fill="currentColor"/><path d="M24 1v10m0 26v10M1 24h10m26 0h10"/></svg>
 <h1>Mobitel 5G Coverage Check</h1>
 <p>Allow precise location access to check coverage here. Esri supplies street maps for the area you view.</p>
-<button id="locate" disabled>Loading coverage map…</button>
+
 <style>/*CSS*/
 output.good{font-size:19px;font-weight:700}#gpsMap{height:clamp(260px,42vh,400px);border-radius:14px;margin-top:14px}
 #gpsMap a{display:inline;padding:0;font:inherit}
@@ -24,16 +24,16 @@ output.good{font-size:19px;font-weight:700}#gpsMap{height:clamp(260px,42vh,400px
 </section></main>
 <script>/*LIB*/
 </script><script>
-const btn=document.querySelector('button'),out=document.querySelector('output'),img=new Image()
+const out=document.querySelector('output'),img=new Image()
 
-function show(text,good=false){out.textContent=text;out.className=good?'good':'';btn.disabled=false;btn.textContent='Retry location'}
-img.onerror=()=>{out.textContent='Map unavailable. Reload this page.';btn.textContent='Map unavailable'}
+function show(text,good=false){out.textContent=text;out.className=good?'good':''}
+img.onerror=()=>{out.textContent='Map unavailable. Reload this page.'}
 img.onload=()=>{
  const c=document.createElement('canvas')
  c.width=img.width;c.height=img.height
  const ctx=c.getContext('2d',{willReadFrequently:true})
  ctx.drawImage(img,0,0)
- btn.disabled=false
+
 
  const panel=document.getElementById('panel')
  let map,pin,origin,accuracy,circle,blocked
@@ -49,7 +49,7 @@ img.onload=()=>{
  }
  let selected
  function locate(a,b,r){
-  btn.hidden=r<=250
+
   document.querySelector('section p').hidden=true
   document.querySelector('h1').textContent='Mobitel 5G Coverage Check'
   origin=L.latLng(a,b);accuracy=r
@@ -68,20 +68,20 @@ img.onload=()=>{
   circle.setLatLng(origin).setRadius(r)
   place(origin)
  }
- btn.onclick=()=>{ 
+ function requestLocation(){ 
   panel.hidden=true
-  if(!window.isSecureContext||!navigator.geolocation)return show('Location unavailable. Open this page in a browser using HTTPS and try again.')
-  btn.disabled=true;btn.textContent='Finding your location…';out.textContent='';out.className=''
+  if(!window.isSecureContext||!navigator.geolocation)return show('Location unavailable. Open this page in a browser using HTTPS and reload this page.')
+  out.textContent='Finding your location…'
   navigator.geolocation.getCurrentPosition(({coords:{latitude:a,longitude:b,accuracy:r}})=>{
    locate(a,b,r)
   },onError,{enableHighAccuracy:true,timeout:20000,maximumAge:0})
  }
- btn.click()
+ requestLocation()
  function evaluatePin(a,b,r,manual){
 
    const x=Math.floor((b-79.590782)/2.779892*c.width),y=Math.floor((10.073512-a)/4.169837*c.height)
    if(x<0||x>=c.width||y<0||y>=c.height)return show('Outside the map\nCoverage unknown.')
-   if(r>250)return show('Location too approximate\nEnable precise location and try again.')
+   if(r>250)return show('Approximate location\nMove the pin to your address inside the blue circle.')
    const d=Math.ceil(r/110)
    const {data}=ctx.getImageData(x-d,y-d,2*d+1,2*d+1)
    let min=255,max=0
@@ -90,7 +90,7 @@ img.onload=()=>{
    else if(max===0)show('No Coverage shown here\nThe supplied map has no data at this location.')
    else show('Coverage uncertain\nYour location is near a map boundary. Adjust the pin if needed.')
  }
- function onError(e){show(e.code===1?'Location access denied\nAllow location in browser settings and try again.':e.code===3?'Location timed out\nTry again with a clear view of the sky.':'Location unavailable\nTurn on location services and try again.')
+ function onError(e){show(e.code===1?'Location access denied\nAllow location in browser settings and reload this page.':e.code===3?'Location timed out\nReload this page with a clear view of the sky.':'Location unavailable\nTurn on location services and reload this page.')
  }
 }
 img.src='data:image/png;base64,PNG_DATA'

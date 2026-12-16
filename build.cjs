@@ -20,5 +20,5 @@ for(const file of ['gps.html']){
  fs.writeFileSync(file,read(file).replace('/*LIMIT*/',()=>read('limit.js')).replace('</style>',()=>common+gps+'</style>'))
 }
 
-fs.writeFileSync('index.html','<!doctype html><meta charset=utf-8><meta http-equiv=refresh content="0;url=gps.html"><title>Mobitel 5G Coverage Check</title><a href="gps.html">Open GPS checker</a>')
+fs.copyFileSync('gps.html','index.html')
 
