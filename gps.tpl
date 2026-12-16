@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Mobitel 5G Coverage Check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5fc;color:#132c49;font:16px/1.5 system-ui,sans-serif}main{margin:5vh auto;width:min(92%,480px)}header{font-size:24px;font-weight:800;letter-spacing:-1px;margin-bottom:18px}i{color:#e50056}section{padding:clamp(20px,5vw,32px);background:white;border:1px solid #dee8f3;border-radius:22px;box-shadow:0 14px 44px #1736550c}h1{font-size:28px;line-height:1.2;margin:14px 0}p,small{color:#526881}button,input,a{display:block;font:inherit;border-radius:12px;padding:14px;width:100%;text-align:center}button{background:#e50056;font-weight:bold;border:none;color:white;cursor:pointer}button:disabled{opacity:.65}a{color:#075ec5;font-weight:600}small{display:block;margin-top:14px}output{display:block;margin-top:16px;padding:16px;border-radius:12px;background:#fff3de;color:#724208;white-space:pre-line;overflow-wrap:anywhere}output:empty,[hidden]{display:none}output.good{background:#def8ed;color:#075f45}output:first-line{font-weight:bold}input{border:1px solid #c3d3e3;margin:12px 0;text-align:left}canvas{display:block;width:min(100%,310px);margin:auto}svg{color:#076ae5}
+</style>
+<main><header>5G <i>AERO</i></header><section>
+<svg width="48" height="48" viewBox="0 0 48 48" stroke="currentColor" stroke-width="3" fill="none"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="6" fill="currentColor"/><path d="M24 1v10m0 26v10M1 24h10m26 0h10"/></svg>
+<h1>Mobitel 5G Coverage Check</h1>
+<p>Allow precise location access to check coverage here. Esri supplies street maps for the area you view.</p>
+<button id="locate" disabled>Loading coverage map…</button>
+<style>/*CSS*/
+output.good{font-size:19px;font-weight:700}#gpsMap{height:clamp(260px,42vh,400px);border-radius:14px;margin-top:14px}
+#gpsMap a{display:inline;padding:0;font:inherit}
+#gpsMap .leaflet-control-zoom a{display:block;font-size:21px;line-height:30px}
+#gpsMap svg{max-width:none}
+
+.pin{background:#f12e49;border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:34px;height:34px;box-shadow:0 3px 9px #0005}.pin:after{content:'';display:block;background:white;width:10px;height:10px;border-radius:50%;margin:9px}
+</style>
+<output id="result" aria-live="polite"></output><div id="panel" hidden><div id="gpsMap" aria-label="Your location on the map"></div>
+<div style="margin:10px 0"><small id="limitMessage" role="status" style="display:block;color:#994500;margin-top:4px"></small></div><small id="tiles"></small>
+</div>
+
+
+</section></main>
+<script>/*LIB*/
+</script><script>
+const btn=document.querySelector('button'),out=document.querySelector('output'),img=new Image()
+
+function show(text,good=false){out.textContent=text;out.className=good?'good':'';btn.disabled=false;btn.textContent='Retry location'}
+img.onerror=()=>{out.textContent='Map unavailable. Reload this page.';btn.textContent='Map unavailable'}
+img.onload=()=>{
+ const c=document.createElement('canvas')
+ c.width=img.width;c.height=img.height
+ const ctx=c.getContext('2d',{willReadFrequently:true})
+ ctx.drawImage(img,0,0)
+ btn.disabled=false
+
+ const panel=document.getElementById('panel')
+ let map,pin,origin,accuracy,circle,blocked
+ function place(p,manual=false){
+  if(blocked(p)){pin.setLatLng(selected);return}
+  selected=p;pin.setLatLng(p)
+  if(!manual){
+   circle.setLatLng(p).setRadius(accuracy)
+   map.invalidateSize({pan:false})
+   map.fitBounds(p.toBounds(Math.max(80,accuracy*2.5)),{maxZoom:18,animate:false})
+  }
+  evaluatePin(p.lat,p.lng,manual?0:accuracy,manual)
+ }
+ let selected
+ function locate(a,b,r){
+  btn.hidden=r<=250
+  document.querySelector('section p').hidden=true
+  document.querySelector('h1').textContent='Mobitel 5G Coverage Check'
+  origin=L.latLng(a,b);accuracy=r
+  panel.hidden=false
+  if(!map){
+   map=L.map('gpsMap',{maxZoom:19})
+   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://www.esri.com/">Esri, HERE, Garmin, GeoTechnologies, Inc.</a>'}).addTo(map).on('tileerror',()=>document.getElementById('tiles').textContent='Street map unavailable. The pin and coordinates still work.')
+   circle=L.circle(origin,{radius:r,color:'#006ce8',weight:2,fillOpacity:.18,interactive:false}).addTo(map)
+   pin=L.marker(origin,{draggable:true,icon:L.divIcon({className:'marker',html:'<div class="pin"></div>',iconSize:[34,41],iconAnchor:[17,41]})}).addTo(map)
+
+   blocked=installLimit(map,pin,circle)
+   pin.on('dragend',()=>place(pin.getLatLng(),true))
+   map.on('click',e=>place(e.latlng,true))
+
+  }
+  circle.setLatLng(origin).setRadius(r)
+  place(origin)
+ }
+ btn.onclick=()=>{ 
+  panel.hidden=true
+  if(!window.isSecureContext||!navigator.geolocation)return show('Location unavailable. Open this page in a browser using HTTPS and try again.')
+  btn.disabled=true;btn.textContent='Finding your location…';out.textContent='';out.className=''
+  navigator.geolocation.getCurrentPosition(({coords:{latitude:a,longitude:b,accuracy:r}})=>{
+   locate(a,b,r)
+  },onError,{enableHighAccuracy:true,timeout:20000,maximumAge:0})
+ }
+ btn.click()
+ function evaluatePin(a,b,r,manual){
+
+   const x=Math.floor((b-79.590782)/2.779892*c.width),y=Math.floor((10.073512-a)/4.169837*c.height)
+   if(x<0||x>=c.width||y<0||y>=c.height)return show('Outside the map\nCoverage unknown.')
+   if(r>250)return show('Location too approximate\nEnable precise location and try again.')
+   const d=Math.ceil(r/110)
+   const {data}=ctx.getImageData(x-d,y-d,2*d+1,2*d+1)
+   let min=255,max=0
+   for(let i=3;i<data.length;i+=4){min=Math.min(min,data[i]);max=Math.max(max,data[i])}
+   if(min>=64)show('You’re in a 5G WIFI coverage zone.',true)
+   else if(max===0)show('No Coverage shown here\nThe supplied map has no data at this location.')
+   else show('Coverage uncertain\nYour location is near a map boundary. Adjust the pin if needed.')
+ }
+ function onError(e){show(e.code===1?'Location access denied\nAllow location in browser settings and try again.':e.code===3?'Location timed out\nTry again with a clear view of the sky.':'Location unavailable\nTurn on location services and try again.')
+ }
+}
+img.src='data:image/png;base64,PNG_DATA'
+/*LIMIT*/
+</script></html>
+
+
+
+
+
+
+
+
+
+
+
