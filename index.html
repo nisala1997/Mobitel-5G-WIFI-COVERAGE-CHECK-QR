@@ -774,7 +774,7 @@ img.onload=()=>{
    : android
    ? 'Turn on Settings → Location. Go to Settings → Apps → your browser → Permissions → Location. Allow access while using the app.'
    : 'Turn on Location Services in your device settings and allow location access for your browser.'
-  return ['Location access denied',steps,'Allow location for this site in your browser, then reload this page.'].join('\n\n')
+  return ['Location access denied',steps,'Reload this page.'].join('\n\n')
  }
  function onError(e){show(e.code===1?permissionHelp():e.code===3?'Location timed out\nReload this page with a clear view of the sky.':'Location unavailable\nTurn on location services and reload this page.')
  }
