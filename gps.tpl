@@ -88,7 +88,18 @@ img.onload=()=>{
    else if(max===0)show('No Coverage shown here\nThe supplied map has no data at this location.')
    else show('Coverage uncertain\nYour location is near a map boundary. Adjust the pin if needed.')
  }
- function onError(e){show(e.code===1?'Location access denied\nAllow location in browser settings and reload this page.':e.code===3?'Location timed out\nReload this page with a clear view of the sky.':'Location unavailable\nTurn on location services and reload this page.')
+ function permissionHelp(){
+  const ua=navigator.userAgent
+  const apple=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)
+  const android=/Android/i.test(ua)
+  const steps=apple
+   ? 'Go to Settings → Privacy & Security → Location Services. Turn on Location Services and allow your browser to use your location.'
+   : android
+   ? 'Turn on Settings → Location. Go to Settings → Apps → your browser → Permissions → Location. Allow access while using the app.'
+   : 'Turn on Location Services in your device settings and allow location access for your browser.'
+  return ['Location access denied',steps,'Allow location for this site in your browser, then reload this page.'].join('\n\n')
+ }
+ function onError(e){show(e.code===1?permissionHelp():e.code===3?'Location timed out\nReload this page with a clear view of the sky.':'Location unavailable\nTurn on location services and reload this page.')
  }
 }
 img.src='data:image/png;base64,PNG_DATA'
