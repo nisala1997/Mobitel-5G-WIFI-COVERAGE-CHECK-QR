@@ -762,7 +762,7 @@ img.onload=()=>{
    let min=255,max=0
    for(let i=3;i<data.length;i+=4){min=Math.min(min,data[i]);max=Math.max(max,data[i])}
    if(min>=64)show('You’re in a 5G WIFI coverage zone.',true)
-   else if(max===0)show('No Coverage shown here\nThe supplied map has no data at this location.')
+   else if(max===0)show('No Coverage shown here\nYou’re not in a 5G WIFI coverage zone.')
    else show('Coverage uncertain\nYour location is near a map boundary. Adjust the pin if needed.')
  }
  function permissionHelp(){
