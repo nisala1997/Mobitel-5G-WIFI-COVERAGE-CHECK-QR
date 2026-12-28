@@ -13,3 +13,5 @@ To regenerate coverage-v5.1.json from the original file, run:
     node build.cjs
 
 The converter merges adjacent bands and preserves holes. A GPS accuracy circle spanning covered and uncovered areas produces an uncertain result. Moving the pin tests the selected point. Esri provides street tiles independently.
+
+The selected pin determines the predicted quality. Good starts at −105 dBm, Average at −109 dBm and Weak at −112 dBm. Shared boundaries use the stronger band. The GPS accuracy check uses the combined coverage area.

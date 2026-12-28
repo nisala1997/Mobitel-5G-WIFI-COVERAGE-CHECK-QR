@@ -25,3 +25,9 @@ function classify(rows,lat,lng,radius){
  }
  return !hit?'outside':full&&through>=y+dy?'inside':'edge'
 }
+
+// Keep accuracy checks on the union. Rate the pin itself, preferring the
+// stronger band where two polygons share an edge.
+function qualityAt(data,lat,lng){
+ return ['Good','Average','Weak'].find(name=>classify(data[name],lat,lng,0)==='inside')
+}

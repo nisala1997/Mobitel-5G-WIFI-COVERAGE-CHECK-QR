@@ -9,10 +9,12 @@
 
 <style>/*CSS*/
 
-#result.good,#result.bad{display:flex;align-items:center;gap:14px;line-height:1.35;white-space:normal}
+#result.good,#result.average,#result.weak,#result.bad{font-size:18px;font-weight:700;display:flex;align-items:center;gap:14px;line-height:1.35;white-space:normal}
 #result.good{font-size:18px;font-weight:700;--mark:#008451}
 #result.bad{background:#fff0f1;color:#8d172b;--mark:#cf2544}
-#result.bad{font-size:18px;font-weight:700}
+#result.average{background:#fff5bb;color:#644900;--mark:#e6b900}
+#result.average svg g{stroke:#4a3600}
+#result.weak{background:#ffe6ce;color:#853400;--mark:#cc5400}
 #result svg{flex:none;width:44px;height:44px;color:var(--mark);animation:appear .38s ease-out both}
 #result path{stroke-dasharray:1;animation:draw .36s ease-out .18s both}
 #result.bad path{animation-duration:.22s}
@@ -41,7 +43,7 @@ function show(text,state=''){
  if(!state){out.className='';out.textContent=text;return}
  if(out.className===state)return
  out.className=state
- const strokes=state==='good'?['M12 24l8 8 16-17']:['M16 16l16 16','M32 16L16 32']
+ const strokes=state!=='bad'?['M12 24l8 8 16-17']:['M16 16l16 16','M32 16L16 32']
  out.innerHTML='<svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="currentColor"/><g stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">'+strokes.map(d=>'<path pathLength="1" d="'+d+'"/>').join('')+'</g></svg>'
  const label=document.createElement('span')
  label.textContent=text
@@ -148,8 +150,13 @@ function start(){
 
    if(a<5.9||a>10.1||b<79.5||b>82.4)return show('Outside the map\nCoverage unknown.')
    if(r>250)return show('Approximate location\nMove the pin to your address inside the blue circle.')
-   const result=classify(coverageRows,a,b,r)
-   if(result==='inside')show("You're in a 5G WIFI coverage zone.",'good')
+   const result=classify(coverageRows.all,a,b,r)
+   if(result==='inside'){
+    const quality=qualityAt(coverageRows,a,b)
+    if(!quality)return show('Coverage uncertain')
+    const article=quality==='Average'?'an':'a'
+    show("You're in "+article+" "+quality+" 5G WIFI coverage zone.",quality.toLowerCase())
+   }
    else if(result==='outside')show("You're not in a 5G WIFI coverage zone.",'bad')
    else show('Coverage uncertain\nYour location is near a map boundary. Adjust the pin if needed.')
  }
