@@ -1,0 +1,12 @@
+const fs=require('fs'),assert=require('node:assert/strict')
+const classify=new Function(fs.readFileSync('coverage.js','utf8')+';return classify')()
+const rows=require('./coverage-v5.1.json')
+assert.equal(classify(rows,6.9344,79.8428,10),'inside')
+assert.equal(classify(rows,8.13,81.12,10),'outside')
+assert.equal(classify(rows,9.83,80.229106,150),'edge')
+const hole=[[0,300,0,1000],[300,700,0,300,700,1000],[700,1000,0,1000]]
+assert.equal(classify(hole,.0005,.0005,0),'outside')
+assert.equal(classify(hole,.0005,.0005,25),'edge')
+assert.equal(classify(hole,.0003,.00015,10),'inside')
+assert.equal(classify(hole,.0005,.00025,0),'inside')
+console.log('Coverage checks passed')

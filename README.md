@@ -5,4 +5,11 @@ Run `node build.cjs` to rebuild the HTML files from the templates and bundled li
 
 ## Coverage data
 
-The page embeds overlay.png from the supplied KMZ. Its internal layer name references 4G and its legend was missing. Verify the technology and coverage threshold before relying on the displayed 5G result. The check uses pixel opacity and location accuracy. Street tiles are requested from Esri.
+Mobitel_5G_Coverage_v5.1_polygons.kmz supplies 13,162 predicted 5G polygons. All three RSRP bands from −112 dBm upward count as covered. These are predictions, not a guarantee of indoor service. The source KMZ is not needed at runtime.
+
+To regenerate coverage-v5.1.json from the original file, run:
+
+    python convert.py Mobitel_5G_Coverage_v5.1_polygons.kmz
+    node build.cjs
+
+The converter merges adjacent bands and preserves holes. A GPS accuracy circle spanning covered and uncovered areas produces an uncertain result. Moving the pin tests the selected point. Esri provides street tiles independently.

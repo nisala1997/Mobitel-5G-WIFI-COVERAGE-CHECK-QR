@@ -23,15 +23,12 @@ output.good{font-size:19px;font-weight:700}#gpsMap{height:clamp(260px,42vh,400px
 </section></main>
 <script>/*LIB*/
 </script><script>
-const out=document.querySelector('output'),img=new Image()
+const out=document.querySelector('output')
 
 function show(text,good=false){out.textContent=text;out.className=good?'good':''}
-img.onerror=()=>{out.textContent='Map unavailable. Reload this page.'}
-img.onload=()=>{
- const c=document.createElement('canvas')
- c.width=img.width;c.height=img.height
- const ctx=c.getContext('2d',{willReadFrequently:true})
- ctx.drawImage(img,0,0)
+/*CLASSIFY*/
+const coverageRows=COVERAGE_ROWS
+function start(){
 
 
  const panel=document.getElementById('panel')
@@ -128,15 +125,11 @@ img.onload=()=>{
  requestLocation()
  function evaluatePin(a,b,r,manual){
 
-   const x=Math.floor((b-79.590782)/2.779892*c.width),y=Math.floor((10.073512-a)/4.169837*c.height)
-   if(x<0||x>=c.width||y<0||y>=c.height)return show('Outside the map\nCoverage unknown.')
+   if(a<5.9||a>10.1||b<79.5||b>82.4)return show('Outside the map\nCoverage unknown.')
    if(r>250)return show('Approximate location\nMove the pin to your address inside the blue circle.')
-   const d=Math.ceil(r/110)
-   const {data}=ctx.getImageData(x-d,y-d,2*d+1,2*d+1)
-   let min=255,max=0
-   for(let i=3;i<data.length;i+=4){min=Math.min(min,data[i]);max=Math.max(max,data[i])}
-   if(min>=64)show('You’re in a 5G WIFI coverage zone.',true)
-   else if(max===0)show('No Coverage shown here\nYou’re not in a 5G WIFI coverage zone.')
+   const result=classify(coverageRows,a,b,r)
+   if(result==='inside')show('You’re in a 5G WIFI coverage zone.',true)
+   else if(result==='outside')show('No Coverage shown here\nYou’re not in a 5G WIFI coverage zone.')
    else show('Coverage uncertain\nYour location is near a map boundary. Adjust the pin if needed.')
  }
  function permissionHelp(){
@@ -153,7 +146,7 @@ img.onload=()=>{
  function onError(e){show(e.code===1?permissionHelp():e.code===3?'Location timed out\nReload this page with a clear view of the sky.':'Location unavailable\nTurn on location services and reload this page.')
  }
 }
-img.src='data:image/png;base64,PNG_DATA'
+start()
 /*LIMIT*/
 </script></html>
 

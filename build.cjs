@@ -1,6 +1,6 @@
 const fs=require('fs'), read=f=>fs.readFileSync(f,'utf8')
 const gps=read('gps.tpl')
-fs.writeFileSync('gps.html',gps.replace('/*CSS*/',()=>read('leaflet.css')).replace('/*LIB*/',()=>read('leaflet.js')).replace('PNG_DATA',fs.readFileSync('overlay.png').toString('base64')))
+fs.writeFileSync('gps.html',gps.replace('/*CSS*/',()=>read('leaflet.css')).replace('/*LIB*/',()=>read('leaflet.js')).replace('/*CLASSIFY*/',()=>read('coverage.js')).replace('COVERAGE_ROWS',()=>read('coverage-v5.1.json')))
 fs.writeFileSync('QR-generator.html',gps.split('<svg')[0].replace('Mobitel 5G Coverage Check','5G AERO | QR generator')+read('qr.tpl').replace('QR_LIB',()=>read('qrcode.js')))
 
 for(const file of ['gps.html']){
