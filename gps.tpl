@@ -8,7 +8,19 @@
 <h1>Mobitel 5G Coverage Check</h1>
 
 <style>/*CSS*/
-output.good{font-size:19px;font-weight:700}#gpsMap{height:clamp(260px,42vh,400px);border-radius:14px;margin-top:14px}
+
+#result.good,#result.bad{display:flex;align-items:center;gap:14px;line-height:1.35;white-space:normal}
+#result.good{font-size:18px;font-weight:700;--mark:#008451}
+#result.bad{background:#fff0f1;color:#8d172b;--mark:#cf2544}
+#result.bad{font-size:18px;font-weight:700}
+#result svg{flex:none;width:44px;height:44px;color:var(--mark);animation:appear .38s ease-out both}
+#result path{stroke-dasharray:1;animation:draw .36s ease-out .18s both}
+#result.bad path{animation-duration:.22s}
+#result path+path{animation-delay:.38s}
+@keyframes appear{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#result svg,#result path{animation:none}}
+#gpsMap{height:clamp(260px,42vh,400px);border-radius:14px;margin-top:14px}
 #gpsMap a{display:inline;padding:0;font:inherit}
 #gpsMap .leaflet-control-zoom a{display:block;font-size:21px;line-height:30px}
 #gpsMap svg{max-width:none}
@@ -25,7 +37,16 @@ output.good{font-size:19px;font-weight:700}#gpsMap{height:clamp(260px,42vh,400px
 </script><script>
 const out=document.querySelector('output')
 
-function show(text,good=false){out.textContent=text;out.className=good?'good':''}
+function show(text,state=''){
+ if(!state){out.className='';out.textContent=text;return}
+ if(out.className===state)return
+ out.className=state
+ const strokes=state==='good'?['M12 24l8 8 16-17']:['M16 16l16 16','M32 16L16 32']
+ out.innerHTML='<svg aria-hidden="true" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="currentColor"/><g stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">'+strokes.map(d=>'<path pathLength="1" d="'+d+'"/>').join('')+'</g></svg>'
+ const label=document.createElement('span')
+ label.textContent=text
+ out.append(label)
+}
 /*CLASSIFY*/
 const coverageRows=COVERAGE_ROWS
 function start(){
@@ -128,8 +149,8 @@ function start(){
    if(a<5.9||a>10.1||b<79.5||b>82.4)return show('Outside the map\nCoverage unknown.')
    if(r>250)return show('Approximate location\nMove the pin to your address inside the blue circle.')
    const result=classify(coverageRows,a,b,r)
-   if(result==='inside')show('You’re in a 5G WIFI coverage zone.',true)
-   else if(result==='outside')show('No Coverage shown here\nYou’re not in a 5G WIFI coverage zone.')
+   if(result==='inside')show("You're in a 5G WIFI coverage zone.",'good')
+   else if(result==='outside')show("You're not in a 5G WIFI coverage zone.",'bad')
    else show('Coverage uncertain\nYour location is near a map boundary. Adjust the pin if needed.')
  }
  function permissionHelp(){
