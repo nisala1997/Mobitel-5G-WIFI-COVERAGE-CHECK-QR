@@ -155,7 +155,7 @@ function start(){
     const quality=qualityAt(coverageRows,a,b)
     if(!quality)return show('Coverage uncertain')
     const article=quality==='Average'?'an':'a'
-    show("You're in "+article+" "+quality+" 5G WIFI coverage zone.",quality.toLowerCase())
+    show("You're in "+article+" "+(quality==='Weak'?'Low':quality)+" 5G WIFI coverage zone.",quality.toLowerCase())
    }
    else if(result==='outside')show("You're not in a 5G WIFI coverage zone.",'bad')
    else show('Coverage uncertain\nYour location is near a map boundary. Adjust the pin if needed.')
